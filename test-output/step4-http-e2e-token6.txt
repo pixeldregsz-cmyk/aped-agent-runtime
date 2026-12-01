@@ -1,0 +1,17 @@
+independent curl reads: {"owner":"0x4f9883c7331ba59a56360ffa3c332e0bc09029fc","agentId":1232016,"wallet":"0xe3b0fcaf05b4dd7379852849d7193eacb26dfaa9"}
+independent curl eth_getBalance(wallet): 0 wei
+PASS: HTTP server process up — aped-agent-runtime: http serving token 6 at http://localhost:8377/mcp
+MCP client connected over HTTP: server=aped-agent-runtime url=http://localhost:8377/mcp
+tools/list: get_agent_file, get_capabilities, get_identity, get_profile, get_wallet_balances
+PASS: tool set is exactly the five read-only tools
+PASS: HTTP get_identity.owner matches curl ownerOf — 0x4f9883c7331ba59a56360ffa3c332e0bc09029fc
+PASS: HTTP get_identity.agentId matches curl agentIdOf — 1232016
+PASS: HTTP get_identity.wallet matches curl tokenAccount — 0xe3b0fcaf05b4dd7379852849d7193eacb26dfaa9
+PASS: HTTP get_identity.profile matches curl-verified step-1 profile
+PASS: HTTP get_identity.unsetProfileKeys: context + all endpoints unset
+PASS: HTTP get_profile matches step-1 profile
+PASS: HTTP get_agent_file is the registration document for this token — ApEd #6 — IRON LUNG
+PASS: HTTP balances wallet matches curl tokenAccount
+PASS: HTTP balances ETH wei matches curl eth_getBalance — 0
+PASS: HTTP get_capabilities: only the identity baseline on — identity
+HTTP END-TO-END TEST: PASS

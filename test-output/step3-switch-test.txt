@@ -1,0 +1,12 @@
+baseline on: identity
+PASS: baseline: only the identity baseline is on
+PASS: client call to set_capability cannot flip a switch (call failed as required)
+PASS: client call to set_capabilities cannot flip a switch (call failed as required)
+PASS: client call to update_config cannot flip a switch (call failed as required)
+PASS: capabilities.json byte-identical after client flip attempts
+PASS: get_capabilities unchanged after client flip attempts
+after owner edit + restart, on: identity, paper_trading
+PASS: owner edit: exactly paper_trading on beyond the identity baseline
+PASS: owner edit back: only the identity baseline on again
+PASS: capabilities.json restored byte-for-byte
+SWITCH TEST: PASS

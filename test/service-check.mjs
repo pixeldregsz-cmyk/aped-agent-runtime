@@ -1,0 +1,11 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+const transport = new StreamableHTTPClientTransport(new URL("http://localhost:8377/mcp"));
+const client = new Client({ name: "step5-check", version: "1.0.0" });
+await client.connect(transport);
+const tools = await client.listTools();
+console.log("tools:", tools.tools.map(t => t.name).join(", "));
+const res = await client.callTool({ name: "get_identity", arguments: {} });
+const data = JSON.parse(res.content[0].text);
+console.log("tokenId:", data.tokenId, "| owner:", data.owner, "| agentId:", data.agentId, "| wallet:", data.wallet);
+await client.close();

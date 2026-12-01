@@ -1,0 +1,95 @@
+connected: server=aped-agent-runtime token=367
+tools/list: get_agent_file, get_capabilities, get_identity, get_profile, get_wallet_balances
+tool set: MATCH (exactly the five read-only tools, no write/switch tools)
+--- get_agent_file ---
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "ApEd #367 — CEDAR",
+  "description": "Cedar is the wood the cigar boxes are lined with. Dark brown, amber-eyed, thick cigar gripped on cream — lean, middle-aged, and seasoned slow.",
+  "image": "ipfs://QmeCMYDkDKT88RTfbq7UzCREc7TDUEgSmQdmzhkU2c2Uo9"
+}
+--- get_capabilities ---
+{
+  "tokenId": 367,
+  "version": 1,
+  "capabilities": {
+    "external_mcp_shelf": false,
+    "general_tools": false,
+    "identity": true,
+    "paper_trading": false,
+    "trading": false
+  },
+  "switchChanges": "owner-only: edit capabilities.json by hand and restart the runtime"
+}
+capabilities on: identity
+--- get_identity ---
+{
+  "tokenId": 367,
+  "contract": "0x8baf3fe97cbffa5c4055b77a71de4194c55a8121",
+  "chainId": 8453,
+  "owner": "0xa741dad09fff5de643283142ed339b9f0b52b146",
+  "wallet": "0x9f5e51caf05ef808e311afe8a252ed161e0e0fc5",
+  "walletCrossCheck": {
+    "source": "ERC-6551 registry account()",
+    "address": "0x9f5e51caf05ef808e311afe8a252ed161e0e0fc5",
+    "matchesContract": true
+  },
+  "agentId": 1232041,
+  "agentRegistry": "eip155:8453:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+  "agentRegistryAddress": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+  "agentURI": "https://pixeldregsz-cmyk.github.io/aped-metadata/agent/367",
+  "profile": {
+    "address[0x0001000002210500]": "0x9f5e51caf05ef808e311afe8a252ed161e0e0fc5",
+    "agent-registration[0x000100002105148004a169fb4a3325136eb29fa0ceb6d2e539a432][1232041]": "1"
+  },
+  "unsetProfileKeys": [
+    "context",
+    "endpoint[mcp]",
+    "endpoint[a2a]",
+    "endpoint[web]",
+    "endpoint[x402]"
+  ]
+}
+get_identity vs step-1 loader: compared owner/wallet/agentId/registry/agentURI/profile/unsetKeys
+--- get_profile ---
+{
+  "tokenId": 367,
+  "profile": {
+    "address[0x0001000002210500]": "0x9f5e51caf05ef808e311afe8a252ed161e0e0fc5",
+    "agent-registration[0x000100002105148004a169fb4a3325136eb29fa0ceb6d2e539a432][1232041]": "1"
+  },
+  "unsetProfileKeys": [
+    "context",
+    "endpoint[mcp]",
+    "endpoint[a2a]",
+    "endpoint[web]",
+    "endpoint[x402]"
+  ]
+}
+get_profile vs step-1 loader: MATCH
+--- get_wallet_balances ---
+{
+  "tokenId": 367,
+  "wallet": "0x9f5e51caf05ef808e311afe8a252ed161e0e0fc5",
+  "eth": {
+    "balance": "0",
+    "wei": "0"
+  },
+  "stables": [
+    {
+      "symbol": "USDC",
+      "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "balance": "0",
+      "raw": "0",
+      "decimals": 6
+    },
+    {
+      "symbol": "USDT",
+      "token": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+      "balance": "0",
+      "raw": "0",
+      "decimals": 6
+    }
+  ]
+}
+STDIO TEST: PASS

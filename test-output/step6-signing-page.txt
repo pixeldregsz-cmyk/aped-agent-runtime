@@ -1,0 +1,24 @@
+STEP 6 — PUBLISH — signing page COMPLETED / TESTED; on-chain publish BLOCKED (no public URL yet)
+Page: https://pixeldregsz-cmyk.github.io/aped-endpoint-publish/
+  Source: ~/workspace/aped-endpoint-site/index.html (repo pixeldregsz-cmyk/aped-endpoint-publish,
+  GitHub Pages enabled from main /, build status "built", live page fetched and read 2026-12-01).
+  Authored fresh from the step spec with zero external dependencies (no CDN libraries): raw
+  wallet JSON-RPC + hand-rolled ABI encoding. It shows the exact call in plain words —
+  setMetadata(6, "endpoint[mcp]", <URL>) on 0x8baf3fe97cbffa5c4055b77a71de4194c55a8121 —
+  requires Base (8453) and the owner wallet 0x4f9883c7331ba59a56360ffa3c332e0bc09029fc,
+  sends the single transaction from pixel's wallet only, waits for the receipt, then reads
+  metadata(6, "endpoint[mcp]") back and displays it. On load it shows the current on-chain
+  value (unset as of this writing).
+  Encoder proof: the page's hand-rolled calldata for both setMetadata(uint256,string,bytes)
+  (selector 0x466648da) and metadata(uint256,string) (selector 0xdf670be1, both taken from the
+  verified contract source) was compared byte-for-byte against ethers' Interface encoding —
+  exact match on both; the bytes decoder round-trips and handles the empty value.
+  The endpoint URL is the page's single fill-in: the Publish button stays disabled until a
+  valid https:// URL is typed in. No URL exists yet (step 5), so nothing has been signed and
+  nothing written on-chain. Once a real URL exists and pixel signs, the remaining sub-steps are:
+  independent read-back of metadata(6, "endpoint[mcp]"), regenerate token 6's static agent file
+  in ~/workspace/aped-metadata-site, push, verify the live agent file shows the endpoint.
+
+STEP 7 — SOAK: NOT STARTED. No published endpoint exists to soak. When the publish lands, the
+  24h clock starts; checks: service up under systemd, endpoint answering an MCP client call,
+  on-chain endpoint[mcp] value unchanged.

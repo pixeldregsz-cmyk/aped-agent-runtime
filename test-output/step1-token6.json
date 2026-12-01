@@ -1,0 +1,27 @@
+{
+  "tokenId": 6,
+  "contract": "0x8baf3fe97cbffa5c4055b77a71de4194c55a8121",
+  "chainId": 8453,
+  "owner": "0x4f9883c7331ba59a56360ffa3c332e0bc09029fc",
+  "wallet": "0xe3b0fcaf05b4dd7379852849d7193eacb26dfaa9",
+  "walletCrossCheck": {
+    "source": "ERC-6551 registry account()",
+    "address": "0xe3b0fcaf05b4dd7379852849d7193eacb26dfaa9",
+    "matchesContract": true
+  },
+  "agentId": 1232016,
+  "agentRegistry": "eip155:8453:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+  "agentRegistryAddress": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+  "agentURI": "https://pixeldregsz-cmyk.github.io/aped-metadata/agent/6",
+  "profile": {
+    "address[0x0001000002210500]": "0xe3b0fcaf05b4dd7379852849d7193eacb26dfaa9",
+    "agent-registration[0x000100002105148004a169fb4a3325136eb29fa0ceb6d2e539a432][1232016]": "1"
+  },
+  "unsetProfileKeys": [
+    "context",
+    "endpoint[mcp]",
+    "endpoint[a2a]",
+    "endpoint[web]",
+    "endpoint[x402]"
+  ]
+}

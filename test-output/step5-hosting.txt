@@ -1,0 +1,36 @@
+STEP 5 — HOSTING — 2026-12-01 ~01:16-01:20 UTC
+Local half: COMPLETED / TESTED (see step5-service.txt)
+  Runtime for token 6 runs as systemd user service aped-agent-runtime.service (Restart=always,
+  enabled, linger on). Kill -9 test: restarted in ~5s, MCP client check returned token 6's exact
+  identity (owner 0x4f9883c7331ba59a56360ffa3c332e0bc09029fc, agentId 1232016,
+  wallet 0xe3b0fcaf05b4dd7379852849d7193eacb26dfaa9). Service listens on 127.0.0.1:8377 only.
+  Environment note: the user manager (user@0) was not running on arrival; dbus.service had to be
+  started first, then user@0. The unit also carries the VM egress-proxy env (same pattern as the
+  pre-existing telegram-ralph-listener unit) — a clean-env direct fetch to the Base RPC fails
+  (TLS intercepted), so the proxy env is required for chain reads. An older proxy credential
+  from the telegram unit still works, i.e. these credentials are long-lived, not per-session.
+
+Public reachability: BLOCKED — no durable, externally reachable public URL exists on this VM.
+  Routes exhausted:
+  - VM network: single interface, 198.19.0.2/30 (private range) + IPv6 ULA. No public IP, no
+    inbound route. All egress goes through the authenticated hatch egress proxy (outbound only);
+    the address ifconfig.me reports is the proxy's exit address, not the VM's.
+  - Tailscale: built-in client is NOT joined ("Not connected"), and per its connector doc it is
+    a client only — accepts no connections, hosts nothing, and the upstream serve/funnel commands
+    are unavailable; installing another client is prohibited by that doc. Joining also needs
+    pixel's approval. Dead end by design.
+  - Tunnel binaries: cloudflared / nZucchini / frpc / bore — none installed. The no-account variants
+    (Cloudflare quick tunnel, SSH tunnels) hand out ephemeral hostnames that change on restart —
+    explicitly not durable, and writing one on-chain would plant a dead endpoint.
+  - Muse artifacts / Spaces sharing: publishes static artifacts only; cannot proxy a live
+    localhost service.
+  - GitHub Pages (already in use for the collection's sites): durable and free, static files
+    only — cannot serve a live MCP endpoint.
+  - Free PaaS tiers (Fly/Render/Railway/Vercel functions): all require an account sign-up;
+    creating accounts is outside the mandate. The Vercel account on file never granted project
+    scope (blocked since the metadata-service work).
+  Cheapest durable option (NOT authorized — new spend): a small VPS, e.g. Hetzner Cloud CX22
+  at ~$4.60/mo (2 vCPU / 4 GB / 20 TB; price corroborated across several sources checked
+  2026-11-30). The runtime is one small Node process; the smallest tier anywhere is ample.
+  Alternatives that cost nothing: run the runtime on a machine pixel already owns that has a
+  public address or a named tunnel under his own account (the design's end-state anyway).

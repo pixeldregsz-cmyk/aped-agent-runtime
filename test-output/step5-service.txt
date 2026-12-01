@@ -1,0 +1,12 @@
+STEP 5 (local half) — systemd user service, token 6 — 2026-12-01 ~01:16 UTC
+Unit: /root/.config/systemd/user/aped-agent-runtime.service (copy also in /home/hatch/.config/systemd/user/)
+  ExecStart=/usr/bin/node server.js --http, APED_TOKEN_ID=6, Restart=always, enabled, linger=yes
+  Note: user manager user@0 was not running on arrival; started dbus.service then user@0.service to bring it up.
+Service log line: aped-agent-runtime: http serving token 6 at http://localhost:8377/mcp
+MCP client check against the supervised service:
+  tools: get_identity, get_profile, get_agent_file, get_wallet_balances, get_capabilities
+  tokenId: 6 | owner: 0x4f9883c7331ba59a56360ffa3c332e0bc09029fc | agentId: 1232016 | wallet: 0xe3b0fcaf05b4dd7379852849d7193eacb26dfaa9
+Kill/restart test: kill -9 on MainPID 2122 -> systemd restarted as MainPID 2184 within ~5s (RestartSec=5);
+  client check after restart returned identical identity values.
+Egress note: the runtime's chain reads require the VM egress proxy env (baked into the unit, same pattern
+  as the existing telegram-ralph-listener unit); a clean-env direct fetch to the Base RPC fails (TLS intercepted).

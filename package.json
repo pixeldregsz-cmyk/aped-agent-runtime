@@ -1,0 +1,16 @@
+{
+  "name": "aped-agent-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ApEd ape runtime, stage 1: read-only identity/context MCP server. No signing, no keys, no write tools.",
+  "scripts": {
+    "identity": "node identity-cli.js",
+    "serve:stdio": "node server.js --stdio",
+    "serve:http": "node server.js --http"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}
