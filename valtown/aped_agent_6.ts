@@ -1,17 +1,21 @@
-// ApEd ape runtime — Val Town port (stage 1, step 5: public hosting).
+// ApEd ape runtime — hosted port (stage 1, step 5: public hosting).
 //
-// A stateless, read-only MCP endpoint for ApEd ape #6 (IRON LUNG), ported
-// line-for-line from ../server.js + ../lib/*.js. Same five tools, same
+// A stateless, read-only MCP endpoint for the whole ApEd cast, ported
+// line-for-line from ../server.js + ../lib/*.js. The token served comes
+// from the request path: /mcp/<tokenId> serves that ape, bare /mcp keeps
+// serving ape #6 (the original launch token). Same five tools, same
 // output shapes, same hard limits: no write tools, no signing, no keys —
 // every chain access is an eth_call / eth_getBalance read against
 // ApEdApes v3 (0x8baf3fe97cbffa5c4055b77a71de4194c55a8121, Base 8453).
+// (The filename keeps its launch-era name; the handler is multi-token.)
 //
 // Selectors are hardcoded (computed with the runtime's own lib/keccak.js)
 // because Deno has no keccak-256 in WebCrypto. Capability switches mirror
 // ../capabilities.json verbatim: identity on, everything else off; the
 // owner changes them by editing this val and the local config together.
 
-const TOKEN_ID = 6;
+const DEFAULT_TOKEN_ID = 6;
+const MAX_TOKEN_ID = 444;
 const CONTRACT = "0x8baf3fe97cbffa5c4055b77a71de4194c55a8121";
 const CHAIN_ID = 8453;
 const RPC_URLS = ["https://mainnet.base.org", "https://base.drpc.org"];
@@ -270,16 +274,16 @@ const TOOLS = [
   },
 ];
 
-async function callTool(name: string) {
+async function callTool(name: string, tokenId: number) {
   try {
     switch (name) {
       case "get_identity": {
         if (!identityGate()) return errorResult("identity capability is switched off in the owner config");
-        return textResult(await loadIdentity(TOKEN_ID));
+        return textResult(await loadIdentity(tokenId));
       }
       case "get_profile": {
         if (!identityGate()) return errorResult("identity capability is switched off in the owner config");
-        const identity = await loadIdentity(TOKEN_ID);
+        const identity = await loadIdentity(tokenId);
         return textResult({
           tokenId: identity.tokenId,
           profile: identity.profile,
@@ -288,7 +292,7 @@ async function callTool(name: string) {
       }
       case "get_agent_file": {
         if (!identityGate()) return errorResult("identity capability is switched off in the owner config");
-        const identity = await loadIdentity(TOKEN_ID);
+        const identity = await loadIdentity(tokenId);
         if (identity.agentURI) {
           try {
             const res = await fetch(identity.agentURI);
@@ -301,7 +305,7 @@ async function callTool(name: string) {
       }
       case "get_wallet_balances": {
         if (!identityGate()) return errorResult("identity capability is switched off in the owner config");
-        const identity = await loadIdentity(TOKEN_ID);
+        const identity = await loadIdentity(tokenId);
         const ethWei = BigInt(await rpcCall("eth_getBalance", [identity.wallet, "latest"]));
         const stables = [];
         for (const stable of STABLES) {
@@ -330,7 +334,7 @@ async function callTool(name: string) {
       }
       case "get_capabilities": {
         return textResult({
-          tokenId: TOKEN_ID,
+          tokenId,
           ...CAPABILITIES,
           switchChanges: "owner-only: edit capabilities.json by hand and restart the runtime",
         });
@@ -357,13 +361,52 @@ function jsonRpcError(id: unknown, code: number, message: string): Response {
   });
 }
 
+// --- per-token routing -------------------------------------------------------
+// /mcp/<tokenId> serves that ape; bare /mcp (or any path without an /mcp/<id>
+// tail, e.g. a platform root) serves the default launch token, #6.
+
+type TokenRoute = { tokenId: number } | { error: string };
+
+function resolveToken(req: Request): TokenRoute {
+  let pathname: string;
+  try {
+    pathname = new URL(req.url).pathname.replace(/\/+$/, "");
+  } catch {
+    return { tokenId: DEFAULT_TOKEN_ID };
+  }
+  const match = pathname.match(/\/mcp(?:\/([^/]+))?$/);
+  if (!match || match[1] === undefined) return { tokenId: DEFAULT_TOKEN_ID };
+  const seg = match[1];
+  if (!/^\d+$/.test(seg)) {
+    return { error: `invalid token id "${seg}": token ids are integers from 1 to ${MAX_TOKEN_ID}` };
+  }
+  const tokenId = Number(seg);
+  if (tokenId < 1 || tokenId > MAX_TOKEN_ID) {
+    return { error: `token id ${tokenId} is out of range: the ApEd cast runs from 1 to ${MAX_TOKEN_ID}` };
+  }
+  return { tokenId };
+}
+
+/** ownerOf, or null when the call reverts — i.e. the token is not minted. */
+async function ownerOfOrNull(tokenId: number): Promise<string | null> {
+  try {
+    return decodeAddress(await ethCall(CONTRACT, SEL.ownerOf + encodeUint(tokenId)));
+  } catch (err) {
+    if (/revert/i.test((err as Error).message || "")) return null;
+    throw err;
+  }
+}
+
 export default async function handler(req: Request): Promise<Response> {
+  const route = resolveToken(req);
+
   if (req.method === "GET") {
+    if ("error" in route) return jsonRpcError(null, -32602, route.error);
     return new Response(
       JSON.stringify({
         name: "aped-agent-runtime",
         version: "0.1.0",
-        serves: `ApEd ape #${TOKEN_ID} (IRON LUNG) on ApEdApes v3, Base mainnet`,
+        serves: `ApEd ape #${route.tokenId} on ApEdApes v3, Base mainnet — every ape answers at /mcp/<tokenId>; bare /mcp serves #${DEFAULT_TOKEN_ID}`,
         transport: "stateless MCP over HTTP — POST JSON-RPC to this URL",
         tools: TOOLS.map((t) => t.name),
       }),
@@ -382,6 +425,9 @@ export default async function handler(req: Request): Promise<Response> {
 
   if (method && method.startsWith("notifications/")) return new Response(null, { status: 202 });
 
+  if ("error" in route) return jsonRpcError(id ?? null, -32602, route.error);
+  const tokenId = route.tokenId;
+
   switch (method) {
     case "initialize":
       return jsonRpcResult(id, {
@@ -395,7 +441,16 @@ export default async function handler(req: Request): Promise<Response> {
       return jsonRpcResult(id, { tools: TOOLS });
     case "tools/call": {
       const name = (params?.name as string) || "";
-      return jsonRpcResult(id, await callTool(name));
+      let owner: string | null;
+      try {
+        owner = await ownerOfOrNull(tokenId);
+      } catch (err) {
+        return jsonRpcError(id ?? null, -32603, `chain read failed: ${(err as Error).message || err}`);
+      }
+      if (owner === null) {
+        return jsonRpcError(id ?? null, -32000, `ApEd ape #${tokenId} is not minted yet — its endpoint opens the day it mints`);
+      }
+      return jsonRpcResult(id, await callTool(name, tokenId));
     }
     default:
       return jsonRpcError(id ?? null, -32601, `method not found: ${method}`);
