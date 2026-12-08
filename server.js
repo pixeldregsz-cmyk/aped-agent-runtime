@@ -158,7 +158,19 @@ function createMcpServer() {
         if (identity.agentURI) {
           try {
             const res = await fetch(identity.agentURI);
-            if (res.ok) return textResult(await res.json());
+            if (res.ok) {
+              const doc = await res.json();
+              // The on-chain ERC-721T profile is canonical (the metadata
+              // service's mirror rule): once a `context` is written
+              // on-chain, the served file carries it, even though the
+              // static file at the agent URI predates the write. While
+              // the key is unset on-chain nothing is added — the file
+              // never invents a context.
+              if (identity.profile.context && doc.context !== identity.profile.context) {
+                doc.context = identity.profile.context;
+              }
+              return textResult(doc);
+            }
           } catch {
             /* fall through to the chain-built document */
           }
