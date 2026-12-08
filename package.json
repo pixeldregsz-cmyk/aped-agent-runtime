@@ -5,6 +5,7 @@
   "type": "module",
   "description": "ApEd ape runtime, stage 1: read-only identity/context MCP server. No signing, no keys, no write tools.",
   "scripts": {
+    "start": "node server.js --http",
     "identity": "node identity-cli.js",
     "serve:stdio": "node server.js --stdio",
     "serve:http": "node server.js --http"

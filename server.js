@@ -292,7 +292,8 @@ if (mode === 'stdio') {
     }
     await transport.handleRequest(req, res, body);
   });
-  await new Promise((resolve) => httpServer.listen(config.httpPort, '127.0.0.1', resolve));
+  const httpHost = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
+  await new Promise((resolve) => httpServer.listen(config.httpPort, httpHost, resolve));
   console.error(
     `aped-agent-runtime: http serving token ${config.tokenId} at http://localhost:${config.httpPort}/mcp`,
   );
